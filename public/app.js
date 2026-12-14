@@ -51,12 +51,12 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 async function loadAllTickers(){
   for(const sym of ["BTCUSDT","ETHUSDT"]){
     try{const t=await api(`/api/ticker?symbol=${sym}`);renderTicker(t);}
-    catch(e){$(sym==="BTCUSDT"?"BTC-change":"ETH-change").textContent="Market data unavailable";}
+    catch(e){$(sym==="BTCUSDT"?"BTC-change":sym==="ETHUSDT"?"ETH-change":"EUR-change").textContent="Market data unavailable";}
   }
 }
 function renderTicker(t){
-  const key=t.symbol==="BTCUSDT"?"BTC":"ETH";
-  $(key+"-price").textContent=t.price?fmt(t.price,2)+" USDT":"—";
+  const key=t.symbol==="BTCUSDT"?"BTC":t.symbol==="ETHUSDT"?"ETH":"EUR";
+  $(key+"-price").textContent=t.price?priceFmt(t.price)+(t.symbol==="EURUSD"?" USD":" USDT"):"—";
   const change=$(key+"-change"); change.textContent=Number.isFinite(t.change24h)?`${t.change24h>=0?"+":""}${fmt(t.change24h,2)}% · 24h`:"24h change unavailable";
   change.className="ticker-change "+(t.change24h>=0?"positive":t.change24h<0?"negative":"");
 }
@@ -98,9 +98,11 @@ function evaluate(c,ind,i){
   return {signal,score:Math.round(Math.max(b,s)/5*100),reasons,trend:ind.e9[i]>ind.e21[i]?"Bullish":ind.e9[i]<ind.e21[i]?"Bearish":"Mixed",atr:ind.atr[i],entry:x.close};
 }
 function analyze(){
+  const previousSignal=state.currentSignal?.signal || "WAIT";
   const c=state.candles,ind=calcIndicators(c); state.analysis=ind;
   const i=c.length-2; // use last fully closed candle only
   const a=evaluate(c,ind,i),x=c[i]; state.currentSignal=a;
+  if(a.signal!=="WAIT" && a.signal!==previousSignal) notifySignal(a.signal);
   const fmtMetric=(id,v,d=2)=>$(id).textContent=Number.isFinite(v)?priceFmt(v):"—";
   $("rsi").textContent=fmt(ind.r[i],1); $("rsi-note").textContent=ind.r[i]>70?"Elevated momentum":ind.r[i]<30?"Low momentum":"Middle range";
   $("macd").textContent=fmt(ind.macd[i],4); $("macd-note").textContent=ind.hist[i]>=0?"Histogram positive":"Histogram negative";
@@ -134,7 +136,7 @@ function recalc(){
   const riskUsd=risk/state.fx,dist=Math.abs(entry-stop),qty=riskUsd/dist,notional=qty*entry,positionPhp=notional*state.fx;
   const targetMove=desired/state.fx/qty, target=entry+(entry>stop?targetMove:-targetMove);
   $("positionPhp").textContent=money(positionPhp);$("positionUsd").textContent="$"+fmt(notional,2);
-  $("quantity").textContent=fmt(qty,8);$("targetPrice").textContent=priceFmt(target)+" USDT";$("targetUsd").textContent="Desired gross profit: $"+fmt(desired/state.fx,2);
+  $("quantity").textContent=fmt(qty,8);$("targetPrice").textContent=priceFmt(target)+ (state.symbol==="EURUSD"?" USD":" USDT");$("targetUsd").textContent="Desired gross profit: $"+fmt(desired/state.fx,2);
   $("calcWarning").textContent=`Risk-based size before fees: ${money(risk)} (${ "$"+fmt(riskUsd,2) }). Position value is ${money(positionPhp)}. Spot orders may require the full position value; this does not model leverage.`;
 }
 function drawChart(){
@@ -182,10 +184,22 @@ async function runBacktest(){
     $("backtestRange").textContent=`${c.length} candles · ${state.tf} · ${d.provider}`;
   }catch(e){$("backtestState").textContent="Backtest unavailable: "+e.message;["btBuy","btSell","btWins","btLosses","btRate","btPnl"].forEach(id=>$(id).textContent="—");}
 }
+function notifySignal(signal){
+  const key=`${state.symbol}:${state.tf}:${signal}`;
+  if(state.lastNotified===key)return;
+  state.lastNotified=key;
+  if("Notification" in window && Notification.permission==="granted") new Notification(`${state.symbol} ${signal} signal`,{body:`${state.tf} chart: new rule-based ${signal} setup. Check entry, stop loss and risk before deciding.`});
+}
 function bind(){
+  const enable=$("enableAlerts");
+  if(enable)enable.addEventListener("click",async()=>{
+    if(!("Notification" in window)){enable.textContent="Browser alerts unavailable";return;}
+    const permission=await Notification.requestPermission();
+    enable.textContent=permission==="granted"?"Alerts enabled":"Alerts not enabled";
+  });
   document.querySelectorAll(".ticker-card[data-symbol]").forEach(el=>el.addEventListener("click",()=>{
     state.symbol=el.dataset.symbol;document.querySelectorAll(".ticker-card[data-symbol]").forEach(x=>x.classList.toggle("selected",x===el));
-    $("chartTitle").innerHTML=(state.symbol==="BTCUSDT"?"BTC":"ETH")+"/USDT <span>· Spot</span>";state.setup=null;loadMarket();
+    $("chartTitle").innerHTML=state.symbol==="EURUSD"?"EUR/USD <span>· Forex</span>":(state.symbol==="BTCUSDT"?"BTC":"ETH")+"/USDT <span>· Spot</span>";state.setup=null;state.currentSignal=null;loadMarket();
   }));
   $("timeframes").addEventListener("click",e=>{const b=e.target.closest("button[data-tf]");if(!b)return;state.tf=b.dataset.tf;document.querySelectorAll("#timeframes button").forEach(x=>x.classList.toggle("active",x===b));loadMarket();});
   $("refresh").addEventListener("click",()=>{loadAllTickers();loadMarket();loadFx();});

@@ -8,28 +8,29 @@
 <body>
 <header class="topbar">
   <div class="brand"><div class="brand-icon">◈</div><div><strong>Crypto Signal Analyzer</strong><small>EDUCATIONAL TRADING WORKSPACE</small></div></div>
-  <div class="top-actions"><span id="connection" class="connection"><i></i> Connecting…</span><button id="refresh" class="btn secondary">↻ Refresh</button></div>
+  <div class="top-actions"><span id="connection" class="connection"><i></i> Connecting…</span><button id="enableAlerts" class="btn secondary">Enable alerts</button><button id="refresh" class="btn secondary">↻ Refresh</button></div>
 </header>
 <main>
-  <section class="welcome"><div><div class="eyebrow">MARKET OVERVIEW</div><h1>Trade with a plan. <span>Not a guess.</span></h1><p>Technical analysis for BTC/USDT and ETH/USDT. For learning and paper trading only.</p></div><div class="market-note">DATA SOURCE <b id="providerLabel">Waiting for data</b><small id="updatedAt">—</small></div></section>
+  <section class="welcome"><div><div class="eyebrow">MARKET OVERVIEW</div><h1>Trade with a plan. <span>Not a guess.</span></h1><p>15-second signal monitoring for EUR/USD, BTC/USDT and ETH/USDT. Alerts only — you decide whether to trade.</p></div><div class="market-note">DATA SOURCE <b id="providerLabel">Waiting for data</b><small id="updatedAt">—</small></div></section>
   <section class="ticker-grid">
     <article class="ticker-card selected" data-symbol="BTCUSDT"><div class="ticker-head"><span class="coin btc">₿</span><div><b>Bitcoin</b><small>BTC / USDT</small></div><span class="tag">BTC</span></div><div class="ticker-price" id="BTC-price">—</div><div class="ticker-change" id="BTC-change">Waiting for market data</div></article>
     <article class="ticker-card" data-symbol="ETHUSDT"><div class="ticker-head"><span class="coin eth">◆</span><div><b>Ethereum</b><small>ETH / USDT</small></div><span class="tag">ETH</span></div><div class="ticker-price" id="ETH-price">—</div><div class="ticker-change" id="ETH-change">Waiting for market data</div></article>
+    <article class="ticker-card" data-symbol="EURUSD"><div class="ticker-head"><span class="coin peso">€</span><div><b>Euro / US Dollar</b><small>EUR / USD · Forex</small></div><span class="tag">FX</span></div><div class="ticker-price" id="EUR-price">—</div><div class="ticker-change" id="EUR-change">Waiting for market data</div></article>
     <article class="ticker-card fx-card"><div class="ticker-head"><span class="coin peso">₱</span><div><b>USD / PHP</b><small>Exchange-rate reference</small></div></div><div class="ticker-price" id="fx-rate">—</div><div class="ticker-change" id="fx-status">FX rate unavailable until loaded</div></article>
   </section>
   <section class="layout-main">
     <article class="panel chart-panel">
       <div class="panel-head chart-heading"><div><div class="eyebrow">PRICE ACTION</div><h2 id="chartTitle">BTC/USDT <span>· Spot</span></h2></div><div class="timeframes" id="timeframes"><button data-tf="1m">1m</button><button data-tf="5m">5m</button><button data-tf="15m" class="active">15m</button><button data-tf="1h">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1D</button></div></div>
-      <div class="chart-legend"><span><i class="up"></i> Bullish</span><span><i class="down"></i> Bearish</span><span id="chartStatus">Loading candles…</span></div>
+      <div class="chart-legend"><span><i class="up"></i> Bullish</span><span><i class="down"></i> Bearish</span><span id="chartStatus">Loading candles…</span><span>Auto-check: 15 sec</span></div>
       <canvas id="chart" height="340" aria-label="Candlestick chart"></canvas>
       <div class="chart-foot"><span>OHLC candles · Volume bars</span><span>Latest candle may still be forming</span></div>
     </article>
     <article class="panel signal-panel">
       <div class="panel-head"><div><div class="eyebrow">AUTOMATED ANALYSIS</div><h2>Trading signal</h2></div><span class="live-dot">● DATA-DRIVEN</span></div>
       <div id="signalBadge" class="signal-badge wait"><strong>WAIT</strong><small>Waiting for sufficient data</small></div>
-      <div class="signal-meta"><div><span>Confidence score</span><b id="confidence">—</b></div><div><span>Trend bias</span><b id="trendBias">—</b></div></div>
+      <div class="signal-meta"><div><span>Rule alignment</span><b id="confidence">—</b></div><div><span>Trend bias</span><b id="trendBias">—</b></div></div>
       <h3>Why this signal?</h3><ul id="reasons" class="reason-list"><li>Fetching candle data…</li></ul>
-      <div class="signal-disclaimer">Signals are rule-based educational indicators, not predictions. Confirm manually before paper trading.</div>
+      <div class="signal-disclaimer">Rule-alignment score is not a win probability. Signals use the last fully closed candle; no indicator can guarantee a profitable trade.</div>
     </article>
   </section>
   <section class="lower-grid">
