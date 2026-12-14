@@ -73,3 +73,15 @@ Do not deploy on a static-only host unless you separately host the Node API prox
 ## Verification note
 
 The source has been reviewed for the described client/server flows, but live exchange API calls and browser rendering could not be executed in this file-generation environment. Verify using the checklist above on your own laptop before relying on any result. Do not treat the project as independently production-certified.
+
+
+## Smart analyzer update (EUR/USD + 15-second alerts)
+
+This version adds EUR/USD through Twelve Data. Configure the secret on the hosting provider; never place it in source code or GitHub.
+
+Render environment variable:
+- `TWELVE_DATA_API_KEY` = your private Twelve Data token
+
+The browser checks the selected market every 15 seconds. The free market-data plan has request/credit limits; if the provider throttles requests, reduce polling or upgrade the data plan. Browser notifications require clicking **Enable alerts** and allowing notifications.
+
+Signals are rule-based and use the last fully closed candle. The displayed alignment score is not a probability or guaranteed accuracy. No automatic orders are placed. Verify provider licensing and plan terms before exposing market data publicly.
