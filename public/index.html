@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020"><title>Crypto Signal Analyzer</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">◈</div><div><strong>Crypto Signal Analyzer</strong><small>EDUCATIONAL TRADING WORKSPACE</small></div></div>
+  <div class="top-actions"><span id="connection" class="connection"><i></i> Connecting…</span><button id="refresh" class="btn secondary">↻ Refresh</button></div>
+</header>
+<main>
+  <section class="welcome"><div><div class="eyebrow">MARKET OVERVIEW</div><h1>Trade with a plan. <span>Not a guess.</span></h1><p>Technical analysis for BTC/USDT and ETH/USDT. For learning and paper trading only.</p></div><div class="market-note">DATA SOURCE <b id="providerLabel">Waiting for data</b><small id="updatedAt">—</small></div></section>
+  <section class="ticker-grid">
+    <article class="ticker-card selected" data-symbol="BTCUSDT"><div class="ticker-head"><span class="coin btc">₿</span><div><b>Bitcoin</b><small>BTC / USDT</small></div><span class="tag">BTC</span></div><div class="ticker-price" id="BTC-price">—</div><div class="ticker-change" id="BTC-change">Waiting for market data</div></article>
+    <article class="ticker-card" data-symbol="ETHUSDT"><div class="ticker-head"><span class="coin eth">◆</span><div><b>Ethereum</b><small>ETH / USDT</small></div><span class="tag">ETH</span></div><div class="ticker-price" id="ETH-price">—</div><div class="ticker-change" id="ETH-change">Waiting for market data</div></article>
+    <article class="ticker-card fx-card"><div class="ticker-head"><span class="coin peso">₱</span><div><b>USD / PHP</b><small>Exchange-rate reference</small></div></div><div class="ticker-price" id="fx-rate">—</div><div class="ticker-change" id="fx-status">FX rate unavailable until loaded</div></article>
+  </section>
+  <section class="layout-main">
+    <article class="panel chart-panel">
+      <div class="panel-head chart-heading"><div><div class="eyebrow">PRICE ACTION</div><h2 id="chartTitle">BTC/USDT <span>· Spot</span></h2></div><div class="timeframes" id="timeframes"><button data-tf="1m">1m</button><button data-tf="5m">5m</button><button data-tf="15m" class="active">15m</button><button data-tf="1h">1h</button><button data-tf="4h">4h</button><button data-tf="1d">1D</button></div></div>
+      <div class="chart-legend"><span><i class="up"></i> Bullish</span><span><i class="down"></i> Bearish</span><span id="chartStatus">Loading candles…</span></div>
+      <canvas id="chart" height="340" aria-label="Candlestick chart"></canvas>
+      <div class="chart-foot"><span>OHLC candles · Volume bars</span><span>Latest candle may still be forming</span></div>
+    </article>
+    <article class="panel signal-panel">
+      <div class="panel-head"><div><div class="eyebrow">AUTOMATED ANALYSIS</div><h2>Trading signal</h2></div><span class="live-dot">● DATA-DRIVEN</span></div>
+      <div id="signalBadge" class="signal-badge wait"><strong>WAIT</strong><small>Waiting for sufficient data</small></div>
+      <div class="signal-meta"><div><span>Confidence score</span><b id="confidence">—</b></div><div><span>Trend bias</span><b id="trendBias">—</b></div></div>
+      <h3>Why this signal?</h3><ul id="reasons" class="reason-list"><li>Fetching candle data…</li></ul>
+      <div class="signal-disclaimer">Signals are rule-based educational indicators, not predictions. Confirm manually before paper trading.</div>
+    </article>
+  </section>
+  <section class="lower-grid">
+    <article class="panel">
+      <div class="panel-head"><div><div class="eyebrow">TECHNICAL INDICATORS</div><h2>Indicator snapshot</h2></div><span class="muted">Latest candle</span></div>
+      <div class="indicator-grid">
+        <div class="metric"><span>RSI (14)</span><b id="rsi">—</b><small id="rsi-note">Neutral zone</small></div>
+        <div class="metric"><span>MACD (12,26,9)</span><b id="macd">—</b><small id="macd-note">—</small></div>
+        <div class="metric"><span>EMA 9</span><b id="ema9">—</b><small>Short trend</small></div>
+        <div class="metric"><span>EMA 21</span><b id="ema21">—</b><small>Medium trend</small></div>
+        <div class="metric"><span>EMA 50</span><b id="ema50">—</b><small>Longer trend</small></div>
+        <div class="metric"><span>ATR (14)</span><b id="atr">—</b><small>Volatility estimate</small></div>
+        <div class="metric"><span>Support</span><b id="support">—</b><small>Recent swing low</small></div>
+        <div class="metric"><span>Resistance</span><b id="resistance">—</b><small>Recent swing high</small></div>
+        <div class="metric"><span>Volume</span><b id="volume">—</b><small id="volume-note">Latest candle</small></div>
+      </div>
+      <p class="helper">RSI: momentum (above 70 may be overbought; below 30 may be oversold). EMA: average price trend. MACD: momentum/trend change. ATR: volatility, not direction.</p>
+    </article>
+    <article class="panel setup-panel">
+      <div class="panel-head"><div><div class="eyebrow">RISK PLANNING</div><h2>Trade setup</h2></div><span class="tag">Paper trading</span></div>
+      <div id="setupNotice" class="setup-notice">A setup is calculated only when a valid BUY or SELL signal exists.</div>
+      <div class="setup-grid">
+        <div><span>Suggested entry</span><b id="entry">—</b></div><div><span>Stop loss</span><b id="sl" class="negative">—</b></div>
+        <div><span>Take profit 1</span><b id="tp1" class="positive">—</b></div><div><span>Take profit 2</span><b id="tp2" class="positive">—</b></div>
+        <div><span>Risk : Reward (TP1)</span><b id="rr">—</b></div><div><span>Est. loss / profit</span><b id="pnl">—</b></div>
+      </div>
+      <p class="helper">Targets are volatility-based estimates using ATR. Fees, spread, slippage, and actual execution can change outcomes.</p>
+    </article>
+  </section>
+  <section class="lower-grid">
+    <article class="panel calculator">
+      <div class="panel-head"><div><div class="eyebrow">POSITION SIZING</div><h2>PHP trade calculator</h2></div><span class="tag">₱1,000 starter</span></div>
+      <div class="form-grid">
+        <label>Account balance (PHP)<input id="balance" type="number" min="1" step="1" value="1000"></label>
+        <label>Risk amount (PHP)<input id="risk" type="number" min="1" step="1" value="20"></label>
+        <label>Desired profit (PHP)<input id="desired" type="number" min="1" step="1" value="40"></label>
+        <label>Entry price (USDT)<input id="calcEntry" type="number" min="0" step="any" placeholder="Auto from signal"></label>
+        <label>Stop loss (USDT)<input id="calcStop" type="number" min="0" step="any" placeholder="Auto from signal"></label>
+      </div>
+      <div class="calc-results"><div><span>Position value</span><b id="positionPhp">—</b><small id="positionUsd">—</small></div><div><span>Quantity (coin)</span><b id="quantity">—</b><small>Based on risk and stop distance</small></div><div><span>Target price for desired profit</span><b id="targetPrice">—</b><small id="targetUsd">—</small></div></div>
+      <p id="calcWarning" class="helper">Enter a valid entry and stop loss to calculate quantity. This is a sizing estimate, not an order.</p>
+    </article>
+    <article class="panel backtest-panel">
+      <div class="panel-head"><div><div class="eyebrow">HISTORICAL SIMULATION</div><h2>Strategy backtest</h2></div><button id="runBacktest" class="btn secondary">Run backtest</button></div>
+      <div class="backtest-settings"><label>Backtest candles<select id="backtestLimit"><option value="300">300 candles</option><option value="500" selected>500 candles</option><option value="1000">1,000 candles</option></select></label><span id="backtestRange">Uses selected chart timeframe</span></div>
+      <div id="backtestState" class="setup-notice">Run a backtest to calculate historical strategy performance.</div>
+      <div class="backtest-grid">
+        <div><span>BUY signals</span><b id="btBuy">—</b></div><div><span>SELL signals</span><b id="btSell">—</b></div>
+        <div><span>Winning trades</span><b id="btWins">—</b></div><div><span>Losing trades</span><b id="btLosses">—</b></div>
+        <div><span>Win rate</span><b id="btRate">—</b></div><div><span>Net P/L (USDT)</span><b id="btPnl">—</b></div>
+      </div>
+      <p class="helper">Simulation assumptions: 0.10% fee per side and 0.05% adverse slippage per side. One position at a time; signal on closed candle, entry on next candle open. No leverage or funding fees. Stop/target same-candle conflicts count as stop-loss first. Backtests are historical and do not guarantee future profit.</p>
+    </article>
+  </section>
+  <footer><b>Risk notice:</b> This tool is for education and analysis only, not financial advice. Crypto is volatile and you can lose money. No exchange orders are placed. Always verify signals and practice using TradingView Paper Trading. <span id="footerStatus">Waiting for data connection.</span></footer>
+</main>
+<script src="/app.js"></script>
+</body></html>

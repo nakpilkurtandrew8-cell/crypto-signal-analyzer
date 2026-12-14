@@ -1,0 +1,8 @@
+{
+  "name": "crypto-signal-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Educational BTC/USDT and ETH/USDT market analysis dashboard",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
